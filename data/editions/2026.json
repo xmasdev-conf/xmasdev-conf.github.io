@@ -128,6 +128,13 @@
             "logo": "assets/sponsors/CYBERA_10.png",
             "url": "https://www.cybera.it/",
             "description": "Cybera è Platinum sponsor di XmasDev 2026."
+          },
+          {
+            "name": "BizzyNow",
+            "logo": "assets/sponsors/Bizzy.svg",
+            "logoBackground": "light",
+            "url": "https://www.bizzynow.com/",
+            "description": "BizzyNow è Platinum sponsor di XmasDev 2026."
           }
         ]
       },
@@ -141,12 +148,6 @@
           { "it": "2 ingressi omaggio", "en": "2 complimentary tickets" }
         ],
         "sponsors": [
-          {
-            "name": "Ready2Use",
-            "logo": "assets/sponsors/ready2use.svg",
-            "url": "https://r2u.it/",
-            "description": "Ready2Use è Gold sponsor di XmasDev 2026."
-          },
           {
             "name": "BcSoft",
             "logo": "assets/sponsors/LogoBcSoft_Orizz_Negativo.svg",

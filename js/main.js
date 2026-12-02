@@ -528,6 +528,7 @@ function normalizeHttpUrl(urlValue) {
 function buildHomepageSponsorCard(sponsor, tierName) {
   const card = document.createElement('a');
   card.className = 'sponsor-card';
+  if (sponsor.logoBackground === 'light') card.classList.add('sponsor-card--light');
 
   let safeHref = '#';
   const rawUrl = sponsor?.url;

@@ -216,6 +216,7 @@ function sortTiersByPriority(a, b) {
 function buildSponsorCard(sponsor, tierName) {
   const card = document.createElement('a');
   card.className = 'sponsor-card';
+  if (sponsor.logoBackground === 'light') card.classList.add('sponsor-card--light');
   card.href = sponsor.url || '#';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
