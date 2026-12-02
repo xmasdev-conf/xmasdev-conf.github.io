@@ -211,6 +211,8 @@ Tutti i dati di un'edizione si trovano in `data/editions/<anno>.json`.
 }
 ```
 
+> **Foto dello staff:** salva la foto (es. quella del profilo LinkedIn, consigliato 400×400 px) in `assets/staff/nome-cognome.png` e referenziala con un percorso locale. Non usare link diretti a `media.licdn.com`: sono URL firmati che scadono dopo alcuni mesi. Se la foto manca, viene mostrato un avatar con le iniziali.
+
 ### Aggiungere una nuova edizione
 
 1. Crea il file `data/editions/<anno>.json` seguendo la struttura sopra.
