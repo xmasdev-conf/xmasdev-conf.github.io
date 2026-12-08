@@ -105,6 +105,9 @@
       'agenda.empty': "Nessuna sessione disponibile per il momento.",
       'agenda.error': "Impossibile caricare l'agenda.",
       'agenda.close': 'Chiudi',
+      'agenda.ticketBadge': '🎟 Biglietto dedicato',
+      'agenda.ticketNote': 'Questa sessione richiede un biglietto dedicato, da acquistare separatamente rispetto alla registrazione alla conferenza.',
+      'agenda.ticketCta': 'Acquista il biglietto →',
 
       'sponsorsPage.title': '🤝 I nostri Sponsor',
       'sponsorsPage.subtitle': 'Grazie alle aziende che credono nella community degli sviluppatori e rendono XmasDev possibile.',
@@ -232,6 +235,9 @@
       'agenda.empty': 'No sessions available at the moment.',
       'agenda.error': 'Could not load the agenda.',
       'agenda.close': 'Close',
+      'agenda.ticketBadge': '🎟 Dedicated ticket',
+      'agenda.ticketNote': 'This session requires a dedicated ticket, purchased separately from the conference registration.',
+      'agenda.ticketCta': 'Get your ticket →',
 
       'sponsorsPage.title': '🤝 Our Sponsors',
       'sponsorsPage.subtitle': 'Thanks to the companies that believe in the developer community and make XmasDev possible.',

@@ -747,6 +747,7 @@ p {
 
 .session-card__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -769,6 +770,17 @@ p {
   letter-spacing: 0.08em;
   padding: 0.15rem 0.6rem;
   border-radius: 4px;
+}
+
+.session-card__ticket {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(244, 208, 63, 0.15);
+  color: #f4d03f;
+  white-space: nowrap;
 }
 
 .session-card__title {
@@ -887,6 +899,24 @@ p {
   font-size: 0.95rem;
   color: var(--color-text-light);
   white-space: pre-line;
+}
+
+.session-dialog__ticket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(244, 208, 63, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(244, 208, 63, 0.08);
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+}
+
+.session-dialog__ticket p {
+  flex: 1 1 260px;
 }
 
 .session-dialog__speakers {

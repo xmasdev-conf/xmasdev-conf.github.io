@@ -24,6 +24,10 @@ const TRACK_COLORS = [
 /* Room lookup {id → name}, filled in by renderAgenda */
 let roomNames = {};
 
+/* Sessions needing a dedicated ticket (e.g. workshops), from the edition's
+   agenda.ticketRequired config: { roomIds: [], sessionIds: [], url } */
+let ticketRequired = null;
+
 document.addEventListener('DOMContentLoaded', async () => {
   const container = document.getElementById('agenda-container');
   if (!container) return;
@@ -38,6 +42,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       showAgendaSoon(container);
       return;
     }
+
+    ticketRequired = agendaContext.editionData?.agenda?.ticketRequired || null;
 
     const endpoint = agendaContext.endpoint;
     const data = await fetchAgenda(endpoint);
@@ -518,6 +524,8 @@ function buildSessionCard(session, speakers, trackColors) {
     meta.appendChild(badge);
   }
 
+  if (requiresTicket(session)) meta.appendChild(buildTicketBadge());
+
   // Start–end time
   if (session.startsAt) {
     const time = createEl('span', 'session-card__time');
@@ -626,6 +634,8 @@ function openSessionDialog(session, speakers, trackColors) {
     meta.appendChild(badge);
   }
 
+  if (requiresTicket(session)) meta.appendChild(buildTicketBadge());
+
   const details = [];
   if (session.startsAt) {
     const start = formatTime(session.startsAt);
@@ -647,6 +657,23 @@ function openSessionDialog(session, speakers, trackColors) {
   title.id = 'session-dialog-title';
   title.textContent = session.title;
   box.appendChild(title);
+
+  if (requiresTicket(session)) {
+    const note = createEl('div', 'session-dialog__ticket');
+    const text = createEl('p');
+    text.textContent = agendaUi('agenda.ticketNote', 'Questa sessione richiede un biglietto dedicato, da acquistare separatamente rispetto alla registrazione alla conferenza.');
+    note.appendChild(text);
+
+    if (ticketRequired.url) {
+      const link = createEl('a', 'btn btn--primary');
+      link.href = ticketRequired.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = agendaUi('agenda.ticketCta', 'Acquista il biglietto →');
+      note.appendChild(link);
+    }
+    box.appendChild(note);
+  }
 
   if (session.description) {
     const desc = createEl('p', 'session-dialog__description');
@@ -731,6 +758,19 @@ function buildTrackColorMap(data) {
     });
   });
   return map;
+}
+
+function requiresTicket(session) {
+  if (!ticketRequired) return false;
+  const roomIds = (ticketRequired.roomIds || []).map(Number);
+  const sessionIds = (ticketRequired.sessionIds || []).map(String);
+  return roomIds.includes(Number(session.roomId)) || sessionIds.includes(String(session.id));
+}
+
+function buildTicketBadge() {
+  const badge = createEl('span', 'session-card__ticket');
+  badge.textContent = agendaUi('agenda.ticketBadge', '🎟 Biglietto dedicato');
+  return badge;
 }
 
 function isSessionInRoom(session, roomId) {
