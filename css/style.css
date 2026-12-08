@@ -953,8 +953,10 @@ p {
   border-bottom-color: var(--color-primary);
 }
 
-.agenda-tracks-header {
-  margin-bottom: 0;
+.agenda-grid--tracks {
+  display: grid;
+  grid-template-columns: 90px repeat(var(--tracks-count, 2), minmax(0, 1fr));
+  gap: 1rem 0.75rem;
 }
 
 .agenda-tracks-header__cell {
@@ -968,21 +970,6 @@ p {
   text-align: center;
 }
 
-.timeslot__sessions--tracks {
-  display: grid;
-  grid-template-columns: repeat(var(--tracks-count, 2), minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: stretch;
-}
-
-.timeslot--tracks-header {
-  margin-bottom: 0.1rem;
-}
-
-.timeslot__time--spacer {
-  padding-top: 0;
-}
-
 .timeslot__track-col {
   display: flex;
   flex-direction: column;
@@ -991,10 +978,6 @@ p {
 
 .timeslot__track-col > .session-card {
   flex: 1;
-}
-
-.timeslot__track-col--full {
-  grid-column: 1 / -1;
 }
 
 .timeslot__track-empty {
@@ -1641,6 +1624,10 @@ p {
     grid-template-columns: 70px 1fr;
   }
 
+  .agenda-grid--tracks {
+    grid-template-columns: 70px repeat(var(--tracks-count, 2), minmax(0, 1fr));
+  }
+
   .footer__inner {
     grid-template-columns: 1fr;
     gap: 2rem;
@@ -1675,7 +1662,19 @@ p {
     font-size: 0.8rem;
   }
 
-  .agenda-tracks-header {
+  /* Stack the sessions chronologically: grid placement is ignored here */
+  .agenda-grid--tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .agenda-grid--tracks .timeslot__time {
+    padding-top: 0.5rem;
+  }
+
+  .agenda-tracks-header__cell,
+  .agenda-grid--tracks .timeslot__track-empty {
     display: none;
   }
 

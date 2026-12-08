@@ -382,75 +382,105 @@ function renderMultiTrackView(container, sessions, rooms, speakers, trackColors)
   container.appendChild(panel);
 }
 
+/* The "all tracks" view is a single CSS grid: one row per start time,
+   one column per track. Sessions longer than a slot (e.g. a half-day
+   workshop) span every row until their end time. */
 function buildTracksGridPanel(sessions, rooms, speakers, trackColors) {
-  const panel = createEl('div', 'agenda-grid');
+  const panel = createEl('div', 'agenda-grid agenda-grid--tracks');
   panel.style.setProperty('--tracks-count', String(Math.max(rooms.length, 1)));
 
-  const headerRow = createEl('div', 'timeslot timeslot--tracks-header');
-  const timeSpacer = createEl('div', 'timeslot__time timeslot__time--spacer');
-  timeSpacer.setAttribute('aria-hidden', 'true');
+  const times = Object.keys(groupByStartTime(sessions));
+  if (!times.length) {
+    panel.innerHTML = `<p class="state-empty">${agendaUi('agenda.noSessionsEdition', 'Nessuna sessione disponibile per questa edizione.')}</p>`;
+    return panel;
+  }
 
-  const header = createEl('div', 'timeslot__sessions timeslot__sessions--tracks agenda-tracks-header');
-  rooms.forEach((room) => {
+  // Grid row 1 holds the track headers, so slot i lives on row i + 2
+  // and track j on column j + 2 (column 1 is the time label).
+  const cells = [];
+  const addCell = (el, slot, slotEnd, col, colEnd) => {
+    el.style.gridRow = `${slot + 2} / ${slotEnd + 2}`;
+    el.style.gridColumn = `${col + 2} / ${colEnd + 2}`;
+    cells.push({ el, slot, col });
+  };
+
+  rooms.forEach((room, idx) => {
     const cell = createEl('div', 'agenda-tracks-header__cell');
     cell.textContent = room.name;
-    header.appendChild(cell);
+    cell.style.gridRow = '1';
+    cell.style.gridColumn = String(idx + 2);
+    panel.appendChild(cell);
   });
 
-  headerRow.appendChild(timeSpacer);
-  headerRow.appendChild(header);
-  panel.appendChild(headerRow);
+  // occupied[slot][track] — true once a session covers that cell
+  const occupied = times.map(() => rooms.map(() => false));
 
-  const byTime = groupByStartTime(sessions);
-  Object.entries(byTime).forEach(([time, group]) => {
-    panel.appendChild(buildTimeslotTracks(time, group, rooms, speakers, trackColors));
+  const endSlot = (session, slot) => {
+    if (!session.endsAt) return slot + 1;
+    const idx = times.findIndex((t) => t.localeCompare(session.endsAt) >= 0);
+    return idx === -1 ? times.length : Math.max(idx, slot + 1);
+  };
+
+  // Track sessions first, so that breaks only fill the tracks left free
+  times.forEach((time, slot) => {
+    rooms.forEach((room, track) => {
+      const group = sessions.filter((s) =>
+        s.startsAt === time && isSessionInRoom(s, room.id) && !isGlobalServiceSession(s, rooms));
+      if (!group.length) return;
+
+      const end = Math.max(...group.map((s) => endSlot(s, slot)));
+      const col = createEl('div', 'timeslot__track-col');
+      group.forEach((s) => col.appendChild(buildSessionCard(s, speakers, trackColors)));
+      addCell(col, slot, end, track, track + 1);
+      for (let i = slot; i < end; i++) occupied[i][track] = true;
+    });
   });
 
-  if (!Object.keys(byTime).length) {
-    panel.innerHTML = `<p class="state-empty">${agendaUi('agenda.noSessionsEdition', 'Nessuna sessione disponibile per questa edizione.')}</p>`;
-  }
+  times.forEach((time, slot) => {
+    const group = sessions.filter((s) => s.startsAt === time);
+    const globalService = group.filter((s) => isGlobalServiceSession(s, rooms));
+
+    // Plenum sessions (breaks, lunch…) span every contiguous run of free tracks
+    if (globalService.length) {
+      let track = 0;
+      while (track < rooms.length) {
+        if (occupied[slot][track]) { track++; continue; }
+        const start = track;
+        while (track < rooms.length && !occupied[slot][track]) occupied[slot][track++] = true;
+
+        const full = createEl('div', 'timeslot__track-col');
+        globalService.forEach((s) => full.appendChild(buildSessionCard(s, speakers, trackColors)));
+        addCell(full, slot, slot + 1, start, track);
+      }
+    }
+
+    // Skip the "—" placeholders when the slot only holds plenum sessions
+    // (breaks, lunch…): a row of empty cells would just add noise.
+    if (group.length === globalService.length) return;
+    rooms.forEach((room, track) => {
+      if (occupied[slot][track]) return;
+      const empty = createEl('div', 'timeslot__track-empty');
+      empty.textContent = '—';
+      addCell(empty, slot, slot + 1, track, track + 1);
+    });
+  });
+
+  // Append in reading order (time label, then tracks left to right) so the
+  // stacked mobile layout, which ignores grid placement, stays chronological.
+  times.forEach((time, slot) => {
+    const timeEl = createEl('div', 'timeslot__time');
+    timeEl.textContent = formatTime(time);
+    timeEl.style.gridRow = String(slot + 2);
+    timeEl.style.gridColumn = '1';
+    panel.appendChild(timeEl);
+
+    cells
+      .filter((c) => c.slot === slot)
+      .sort((a, b) => a.col - b.col)
+      .forEach((c) => panel.appendChild(c.el));
+  });
 
   return panel;
-}
-
-function buildTimeslotTracks(time, sessions, rooms, speakers, trackColors) {
-  const row = createEl('div', 'timeslot');
-
-  const timeEl = createEl('div', 'timeslot__time');
-  timeEl.textContent = formatTime(time);
-
-  const matrix = createEl('div', 'timeslot__sessions timeslot__sessions--tracks');
-
-  const globalService = sessions.filter((s) => isGlobalServiceSession(s, rooms));
-  if (globalService.length) {
-    const full = createEl('div', 'timeslot__track-col timeslot__track-col--full');
-    globalService.forEach((s) => full.appendChild(buildSessionCard(s, speakers, trackColors)));
-    matrix.appendChild(full);
-  }
-
-  // Skip the per-track columns when the slot only holds plenum sessions
-  // (breaks, lunch…): a row of empty "—" cells would just add noise.
-  const hasTrackSessions = sessions.some((s) => !isGlobalServiceSession(s, rooms));
-  if (hasTrackSessions) {
-    rooms.forEach((room) => {
-      const col = createEl('div', 'timeslot__track-col');
-      const roomSessions = sessions.filter((s) => isSessionInRoom(s, room.id) && !isGlobalServiceSession(s, rooms));
-
-      if (!roomSessions.length) {
-        const empty = createEl('div', 'timeslot__track-empty');
-        empty.textContent = '—';
-        col.appendChild(empty);
-      } else {
-        roomSessions.forEach((s) => col.appendChild(buildSessionCard(s, speakers, trackColors)));
-      }
-
-      matrix.appendChild(col);
-    });
-  }
-
-  row.appendChild(timeEl);
-  row.appendChild(matrix);
-  return row;
 }
 
 /* ---- Build a single time-slot row -------------------------- */
