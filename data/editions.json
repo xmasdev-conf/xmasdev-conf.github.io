@@ -4,6 +4,7 @@
     "2026": {
       "name": "XmasDev 2026",
       "eventDate": "2026-12-11",
+      "eventEnd": "2026-12-11T18:00:00+01:00",
       "city": { "it": "Roma, Italia", "en": "Rome, Italy" },
       "configUrl": "data/editions/2026.json"
     },

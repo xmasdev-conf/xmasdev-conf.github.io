@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLocationSection();
   initRegistrationCtas();
   initFooterCommunities();
+  initSiteNavigation();
 });
 
 /* ---- i18n helpers ----------------------------------------- */
@@ -41,12 +42,90 @@ function initNavbar() {
     hamburger.setAttribute('aria-expanded', isOpen);
   });
 
-  links.querySelectorAll('a').forEach((a) => {
-    a.addEventListener('click', () => {
-      links.classList.remove('open');
-      hamburger.setAttribute('aria-expanded', 'false');
-    });
+  // Delegated so links injected later (e.g. the gallery entry) also close the menu.
+  links.addEventListener('click', (event) => {
+    if (!event.target.closest('a')) return;
+    links.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
   });
+}
+
+/* ---- Event phase & gallery config (shared) ----------------- */
+
+/* End of the event: explicit eventEnd if valid, otherwise the end of eventDate (Rome time). */
+function getEditionEnd(editionData) {
+  const explicit = new Date(editionData?.eventEnd || '');
+  if (!Number.isNaN(explicit.getTime())) return explicit;
+
+  const day = typeof editionData?.eventDate === 'string' ? editionData.eventDate.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const fallback = new Date(`${day}T23:59:59+01:00`);
+  return Number.isNaN(fallback.getTime()) ? null : fallback;
+}
+
+function isEditionOver(editionData) {
+  const end = getEditionEnd(editionData);
+  return Boolean(end) && Date.now() > end.getTime();
+}
+
+/* Returns the gallery feed URL when the edition's gallery is enabled and points to an https endpoint. */
+function getGalleryFeedUrl(editionData) {
+  const gallery = editionData?.gallery;
+  if (!gallery || gallery.enabled !== true || typeof gallery.feedUrl !== 'string') return null;
+  try {
+    const url = new URL(gallery.feedUrl.trim());
+    const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    if (url.protocol !== 'https:' && !(isLocal && url.protocol === 'http:')) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/* ---- Site navigation: gallery link + post-event cleanup (all pages) ---- */
+async function initSiteNavigation() {
+  const editionData = await loadSiteEditionData('data/editions.json');
+  if (!editionData) return;
+
+  const galleryEnabled = Boolean(getGalleryFeedUrl(editionData));
+  const ended = isEditionOver(editionData);
+  const currentPage = location.pathname.split('/').pop() || 'index.html';
+
+  const navLinks = document.getElementById('navbar-links');
+  const navCta = navLinks?.querySelector('.navbar__cta');
+
+  if (galleryEnabled && navLinks && !navLinks.querySelector('[data-nav-gallery]')) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = 'gallery.html';
+    a.dataset.navGallery = 'true';
+    a.textContent = uiText('nav.gallery', 'Foto');
+    if (currentPage === 'gallery.html') {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'page');
+    }
+    li.appendChild(a);
+    const ctaItem = navCta?.closest('li');
+    const langItem = navLinks.querySelector('.navbar__lang');
+    navLinks.insertBefore(li, ctaItem || langItem || null);
+  }
+
+  const footerPages = document.querySelector('.footer .footer__col ul');
+  if (galleryEnabled && footerPages && !footerPages.querySelector('[data-footer-gallery]')) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = 'gallery.html';
+    a.dataset.footerGallery = 'true';
+    a.textContent = uiText('nav.gallery', 'Foto');
+    li.appendChild(a);
+    footerPages.appendChild(li);
+  }
+
+  if (ended) {
+    // Registration is over: drop every link that leads to the (now closed) sign-up.
+    navCta?.closest('li')?.remove();
+    document.querySelectorAll('.footer a[href$="#tickets"]').forEach((a) => a.closest('li')?.remove());
+  }
 }
 
 /* ---- Highlight current page in nav ------------------------- */
@@ -154,7 +233,7 @@ async function initHomepageSponsors() {
   const configUrl = section.dataset.editionsIndex || 'data/editions.json';
   const requestedEdition = section.dataset.edition;
 
-  const editionData = await loadEditionDataFromIndex(configUrl, requestedEdition);
+  const editionData = await loadSiteEditionData(configUrl, requestedEdition);
   const homepageContent = editionData?.sponsors?.homepageContent || {};
   const tiers = (editionData?.sponsors?.tiers || []).slice().sort(sortSponsorTiersByPriority);
 
@@ -224,7 +303,7 @@ async function initLocationSection() {
 
   const configUrl = section.dataset.editionsIndex || 'data/editions.json';
   const requestedEdition = section.dataset.edition;
-  const editionData = await loadEditionDataFromIndex(configUrl, requestedEdition);
+  const editionData = await loadSiteEditionData(configUrl, requestedEdition);
   const logistics = editionData?.logistics;
 
   if (!logistics) return;
@@ -296,7 +375,12 @@ async function initRegistrationCtas() {
 
   const configUrl = ctas[0].dataset.editionsIndex || 'data/editions.json';
   const requestedEdition = ctas[0].dataset.edition;
-  const editionData = await loadEditionDataFromIndex(configUrl, requestedEdition);
+  const editionData = await loadSiteEditionData(configUrl, requestedEdition);
+
+  if (isEditionOver(editionData)) {
+    renderRegistrationEnded(ctas, editionData, ticketsTitleEl, ticketsDescriptionEl);
+    return;
+  }
 
   const registration = editionData?.registration || {};
   const registrationUrl = normalizeHttpUrl(registration.url);
@@ -360,6 +444,49 @@ async function initRegistrationCtas() {
   });
 }
 
+/* After the event: thank-you message instead of sign-up, CTAs point to the gallery (or disappear). */
+function renderRegistrationEnded(ctas, editionData, titleEl, descriptionEl) {
+  const registration = editionData?.registration || {};
+  const galleryEnabled = Boolean(getGalleryFeedUrl(editionData));
+
+  if (titleEl) {
+    titleEl.textContent = tr(registration.endedSectionTitle) || uiText('registration.endedTitle', 'Grazie a tutti! 🎄');
+  }
+  if (descriptionEl) {
+    descriptionEl.textContent = tr(registration.endedSectionDescription)
+      || uiText('registration.endedDesc', "L'evento si è concluso. Grazie a speaker, sponsor e partecipanti: ci vediamo alla prossima edizione!");
+  }
+
+  const checkout = document.getElementById('eventbrite-checkout');
+  if (checkout) checkout.hidden = true;
+
+  ctas.forEach((cta) => {
+    const messageTargetId = cta.dataset.registrationMessageTarget;
+    const messageEl = messageTargetId ? document.getElementById(messageTargetId) : null;
+    if (messageEl) {
+      messageEl.hidden = true;
+      messageEl.textContent = '';
+    }
+
+    cta.classList.remove('btn--disabled');
+    cta.removeAttribute('aria-disabled');
+    cta.removeAttribute('title');
+    cta.removeAttribute('tabindex');
+    cta.removeAttribute('target');
+    cta.removeAttribute('rel');
+    cta.removeAttribute('aria-label');
+
+    if (!galleryEnabled) {
+      cta.hidden = true;
+      return;
+    }
+
+    cta.hidden = false;
+    cta.href = 'gallery.html';
+    cta.textContent = tr(registration.endedCtaLabel) || uiText('registration.endedCta', 'Guarda le foto 📸');
+  });
+}
+
 /* Embeds the Eventbrite checkout widget; resolves to false if it cannot be loaded. */
 async function embedEventbriteCheckout(eventId) {
   const container = document.getElementById('eventbrite-checkout');
@@ -400,7 +527,7 @@ async function initFooterCommunities() {
 
   const configUrl = footer.dataset.editionsIndex || 'data/editions.json';
   const requestedEdition = footer.dataset.edition;
-  const editionData = await loadEditionDataFromIndex(configUrl, requestedEdition);
+  const editionData = await loadSiteEditionData(configUrl, requestedEdition);
 
   const organizing = (editionData?.communities?.organizing || []).filter((c) => c && c.name);
   const supporting = (editionData?.communities?.supporting || []).filter((c) => c && c.name);
@@ -576,13 +703,13 @@ function sortSponsorTiersByPriority(a, b) {
 }
 
 async function loadCfpFromEditions(configUrl, requestedEdition) {
-  const editionData = await loadEditionDataFromIndex(configUrl, requestedEdition);
+  const editionData = await loadSiteEditionData(configUrl, requestedEdition);
   return editionData?.cfp || null;
 }
 
 const _editionDataCache = new Map();
 
-async function loadEditionDataFromIndex(configUrl, requestedEdition) {
+async function loadSiteEditionData(configUrl, requestedEdition) {
   const cacheKey = `${configUrl}::${requestedEdition || ''}`;
   if (_editionDataCache.has(cacheKey)) {
     return _editionDataCache.get(cacheKey);

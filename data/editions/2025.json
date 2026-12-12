@@ -21,6 +21,15 @@
     "closedSectionDescription": "Per questa edizione la registrazione non è disponibile.",
     "closedMessage": "La registrazione non è ancora aperta."
   },
+  "gallery": {
+    "enabled": false,
+    "feedUrl": "",
+    "pollIntervalSeconds": 0,
+    "subtitle": {
+      "it": "I momenti più belli di XmasDev 2025, raccolti dalla community.",
+      "en": "The best moments of XmasDev 2025, collected by the community."
+    }
+  },
   "logistics": {
     "sectionTitle": "Location",
     "sectionDescription": "L'evento si è tenuto a Roma.",

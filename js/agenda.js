@@ -43,7 +43,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    ticketRequired = agendaContext.editionData?.agenda?.ticketRequired || null;
+    // Once the event is over there is nothing left to buy: drop ticket badges and CTAs.
+    const eventOver = typeof isEditionOver === 'function' && isEditionOver(agendaContext.editionData);
+    ticketRequired = eventOver ? null : (agendaContext.editionData?.agenda?.ticketRequired || null);
 
     const endpoint = agendaContext.endpoint;
     const data = await fetchAgenda(endpoint);

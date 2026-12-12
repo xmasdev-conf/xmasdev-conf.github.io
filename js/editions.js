@@ -82,10 +82,25 @@ function renderPreviousEditions(container, payload) {
     links.appendChild(buildLink(`agenda.html?edition=${encodeURIComponent(key)}`, ed_ui('nav.agenda', 'Agenda')));
     links.appendChild(buildLink(`sponsors.html?edition=${encodeURIComponent(key)}`, ed_ui('nav.sponsors', 'Sponsor')));
     links.appendChild(buildLink(`staff.html?edition=${encodeURIComponent(key)}`, ed_ui('nav.staff', 'Staff')));
+    appendGalleryLink(links, key, edition);
 
     card.appendChild(links);
     container.appendChild(card);
   });
+}
+
+/* Each edition has its own gallery: link it only when that edition's config enables one. */
+async function appendGalleryLink(links, key, edition) {
+  if (!edition?.configUrl || typeof getGalleryFeedUrl !== 'function') return;
+  try {
+    const res = await fetch(edition.configUrl);
+    if (!res.ok) return;
+    const detail = await res.json();
+    if (!getGalleryFeedUrl(detail)) return;
+    links.appendChild(buildLink(`gallery.html?edition=${encodeURIComponent(key)}`, ed_ui('nav.gallery', 'Foto')));
+  } catch {
+    /* No gallery link: the other links still work. */
+  }
 }
 
 function buildLink(href, label) {

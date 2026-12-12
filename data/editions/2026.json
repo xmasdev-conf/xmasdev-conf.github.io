@@ -36,6 +36,21 @@
     "closedMessage": {
       "it": "La registrazione non è ancora aperta. Torna presto per assicurarti un posto.",
       "en": "Registration is not open yet. Check back soon to secure your seat."
+    },
+    "endedSectionTitle": { "it": "Grazie a tutti! 🎄", "en": "Thank you all! 🎄" },
+    "endedSectionDescription": {
+      "it": "XmasDev 2026 si è conclusa. Grazie a speaker, sponsor, community e a tutti voi che avete partecipato: ci vediamo alla prossima edizione!",
+      "en": "XmasDev 2026 is over. Thanks to our speakers, sponsors, communities and everyone who joined us: see you at the next edition!"
+    },
+    "endedCtaLabel": { "it": "Guarda le foto dell'evento 📸", "en": "See the event photos 📸" }
+  },
+  "gallery": {
+    "enabled": false,
+    "feedUrl": "",
+    "pollIntervalSeconds": 0,
+    "subtitle": {
+      "it": "I momenti più belli di XmasDev 2026, raccolti dalla community.",
+      "en": "The best moments of XmasDev 2026, collected by the community."
     }
   },
   "logistics": {

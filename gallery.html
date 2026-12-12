@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="XmasDev — Le foto della conferenza, raccolte dalla community." />
+  <meta property="og:title" content="XmasDev — Foto" />
+  <meta property="og:description" content="Rivivi XmasDev attraverso le foto della community." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xmasdev.net/gallery.html" />
+  <title>XmasDev — Foto</title>
+  <script src="js/i18n.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+</head>
+<body data-page-title-key="meta.galleryTitle">
+
+  <a class="skip-link" href="#main-content" data-i18n="skip">Salta al contenuto principale</a>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar" data-i18n-attr="aria-label:nav.aria" aria-label="Navigazione principale">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo" aria-label="XmasDev home">
+        <img src="assets/logo/logo-xmasdev_white.png" alt="XmasDev" class="navbar__logo-img" />
+      </a>
+
+      <ul class="navbar__links" id="navbar-links" role="list">
+        <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+        <li><a href="agenda.html" data-i18n="nav.agenda">Agenda</a></li>
+        <li><a href="sponsors.html" data-i18n="nav.sponsors">Sponsor</a></li>
+        <li><a href="staff.html" data-i18n="nav.staff">Staff</a></li>
+        <li><a href="edizioni-precedenti.html" data-i18n="nav.editions">Edizioni precedenti</a></li>
+        <li><a href="index.html#tickets" class="navbar__cta" data-i18n="nav.register">Registrati</a></li>
+      </ul>
+
+      <button class="navbar__hamburger" id="navbar-hamburger" data-i18n-attr="aria-label:nav.menuToggle" aria-label="Apri o chiudi il menu di navigazione" aria-expanded="false" aria-controls="navbar-links">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========== PAGE HERO ========== -->
+  <header class="page-hero">
+    <div class="container">
+      <h1 data-i18n="galleryPage.title">📸 Foto</h1>
+      <p id="gallery-subtitle" data-i18n="galleryPage.subtitle">I momenti più belli della conferenza, raccolti dalla community.</p>
+    </div>
+  </header>
+
+  <!-- ========== GALLERY ========== -->
+  <main id="main-content" tabindex="-1">
+    <section class="section">
+      <div class="container">
+
+        <!-- Rendered by gallery.js from the edition's gallery.feedUrl -->
+        <div id="gallery-container" data-editions-index="data/editions.json"></div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a href="index.html" class="navbar__logo" aria-label="XmasDev home">
+          <img src="assets/logo/logo-xmasdev_white.png" alt="XmasDev" class="navbar__logo-img" />
+        </a>
+        <p data-i18n="footer.brandDesc">La conferenza tecnica natalizia per la community degli sviluppatori italiani.</p>
+      </div>
+
+      <div class="footer__col">
+        <h4 data-i18n="footer.pages">Pagine</h4>
+        <ul>
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="agenda.html" data-i18n="nav.agenda">Agenda</a></li>
+          <li><a href="edizioni-precedenti.html" data-i18n="nav.editions">Edizioni precedenti</a></li>
+          <li><a href="sponsors.html" data-i18n="nav.sponsors">Sponsor</a></li>
+          <li><a href="staff.html" data-i18n="nav.staff">Staff</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h4 data-i18n="footer.event">Evento</h4>
+        <ul>
+          <li><a href="index.html#about" data-i18n="footer.about">Chi siamo</a></li>
+          <li><a href="index.html#location" data-i18n="footer.location">Location</a></li>
+          <li><a href="index.html#tickets" data-i18n="footer.registration">Registrazione</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h4 data-i18n="footer.community">Community</h4>
+        <ul>
+          <li><a href="https://twitter.com/xmasdevconf" target="_blank" rel="noopener noreferrer">Twitter / X</a></li>
+          <li><a href="https://linkedin.com/company/xmasdev" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          <li><a href="https://github.com/xmasdev-conf" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p data-i18n="footer.rights">© 2026 XmasDev Conference. Tutti i diritti riservati.</p>
+      <p data-i18n="footer.madeWith">Made with ❤️ by the community</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/gallery.js"></script>
+</body>
+</html>
