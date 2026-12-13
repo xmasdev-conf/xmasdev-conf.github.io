@@ -45,8 +45,8 @@
     "endedCtaLabel": { "it": "Guarda le foto dell'evento 📸", "en": "See the event photos 📸" }
   },
   "gallery": {
-    "enabled": false,
-    "feedUrl": "",
+    "enabled": true,
+    "feedUrl": "https://cosai.xmasdev.net/v1/editions/2026/photos",
     "pollIntervalSeconds": 0,
     "subtitle": {
       "it": "I momenti più belli di XmasDev 2026, raccolti dalla community.",
